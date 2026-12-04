@@ -1,0 +1,7 @@
+{
+  "name": "super-turing-knowledge-local-reader",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": { "@modelcontextprotocol/sdk": "1.29.0" }
+}
