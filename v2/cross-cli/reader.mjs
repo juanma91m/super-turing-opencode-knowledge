@@ -7,9 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { ENGRAM_READERS } from '../engram-config.mjs';
 
-// Do not infer readers from a denylist on an evolving backend. Review new names.
-const memoryReaders = ['mem_search', 'mem_context', 'mem_get_observation', 'mem_suggest_topic_key', 'mem_current_project', 'mem_doctor'];
 const corpusSearch = 'knowledge_search';
 const envPaths = new Set(['HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME']);
 
@@ -33,7 +32,7 @@ export async function resolveReader(home, core, kind) {
       e.command?.length === 3 && e.command[0] === file && e.command[1] === 'mcp' &&
       e.command[2].startsWith('--tools='), 'Unsupported published Engram launch contract');
     const declared = e.command[2].slice('--tools='.length).split(',');
-    assert(memoryReaders.every(name => declared.includes(name)), 'Published Engram reader contract differs');
+    assert(ENGRAM_READERS.every(name => declared.includes(name)), 'Published Engram reader contract differs');
     assert(e.environment?.HOME === home, 'Unexpected Engram home');
     for (const [key, value] of Object.entries(e.environment)) {
       assert(envPaths.has(key) && typeof value === 'string' &&
@@ -44,7 +43,7 @@ export async function resolveReader(home, core, kind) {
     // No fallback to an orphan DB and no extra autosync or auth from the CLI env.
     ownedFile(file);
     ownedFile(path.join(home, '.engram/engram.db'));
-    return { executable: file, env, args: ['mcp', `--tools=${memoryReaders.join(',')}`] };
+    return { executable: file, env, args: ['mcp', `--tools=${ENGRAM_READERS.join(',')}`] };
   }
   assert(kind === 'qdrant', 'Unknown reader mode');
   const bindings = config.plugins.filter(p => p?.package === path.join(profile, 'bundle/knowledge/v2/plugins/runtime-env'));

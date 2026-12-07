@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { resolveReader, searchArguments } from '../reader.mjs';
+import { ENGRAM_READERS, ENGRAM_TOOLS, READER_DENIED } from '../../engram-config.mjs';
 
 const entry = fileURLToPath(new URL('../reader.mjs', import.meta.url));
 const owner = fileURLToPath(new URL('../../../', import.meta.url));
@@ -17,6 +18,15 @@ const readers = ['mem_context', 'mem_current_project', 'mem_doctor', 'mem_get_ob
 const python = process.env.KNOWLEDGE_TEST_QDRANT_PYTHON;
 const core = process.env.KNOWLEDGE_TEST_CORE;
 const engram = process.env.KNOWLEDGE_TEST_ENGRAM;
+
+test('explicit reader catalog preserves the six tools and five OpenCode reader denies', () => {
+  assert.deepEqual([...ENGRAM_READERS].sort(), readers);
+  assert.deepEqual([...READER_DENIED], [
+    'engram_mem_save', 'engram_mem_session_summary', 'engram_mem_update',
+    'engram_mem_judge', 'engram_mem_review',
+  ]);
+  assert.equal(new Set([...ENGRAM_READERS.map(name => `engram_${name}`), ...READER_DENIED]).size, ENGRAM_TOOLS.length);
+});
 
 test('only literal, bounded corpus query arguments are accepted', () => {
   assert.deepEqual(searchArguments({ query: '--db-path', project: '--model', limit: 2 }),

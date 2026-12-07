@@ -9,8 +9,10 @@ no es aún la composición completa de Knowledge en el workshop del operador.
 - `engram-config.mjs` traduce una definición local V1 seleccionada explícitamente
   a MCP nativo V2, directo (`codemode:false`). Conserva argv, environment, cwd y
   estado enabled/disabled; no agrega flags, HOME, proyecto ni defaults de autosync.
-- `engram-tools.json` fija las **11 herramientas actuales** y los **5 denies del
-  reader**. El test Python contrasta ambos con las fuentes V1: drift exige revisión.
+- `engram-tools.json` fija las **11 herramientas actuales**, con una lista
+  positiva de **6 herramientas de lectura** compartida con los CLI externos.
+  Los **5 denies del reader** se derivan de ese catálogo. El test Python
+  contrasta ambos con las fuentes V1: drift exige revisión.
 - La composición requiere efectos explícitos para las once herramientas. No
   sobreescribe servidores ni reglas/policies Engram existentes sin reconciliación.
   Conserva las demás entradas del perfil y los permisos específicos de cada agente.

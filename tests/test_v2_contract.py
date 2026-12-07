@@ -17,7 +17,8 @@ class V2ContractTests(unittest.TestCase):
         self.assertEqual(len(native["tools"]), len(set(native["tools"])))
         reader = (ROOT / "agents/knowledge-reader.md").read_text().split("\n---\n", 1)[0]
         denied = re.findall(r"^  engram_(mem_\w+): deny$", reader, re.MULTILINE)
-        self.assertEqual(native["readerDenied"], denied)
+        self.assertCountEqual(native["readerAllowed"], [name for name in native["tools"] if name not in denied])
+        self.assertEqual([name for name in native["tools"] if name not in native["readerAllowed"]], denied)
 
 
 if __name__ == "__main__":

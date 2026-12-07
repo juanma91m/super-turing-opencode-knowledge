@@ -6,6 +6,8 @@ registran sus modos. No hay segundo backend ni sincronización de datos.
 - `engram`: lanza el binario publicado con `mcp --tools` y las seis lecturas del
   contrato vigente: búsqueda, contexto, observación, sugerencia de topic,
   proyecto actual y diagnóstico. No reexpone `mem_review`, que también escribe.
+  La lista positiva se comparte con OpenCode en `../engram-tools.json`;
+  una herramienta nueva del backend no se habilita automáticamente.
 - `qdrant`: expone sólo `knowledge_search` y delega en `knowledge_search.sh`
   del release activo. Acepta consulta, scope/proyecto/fuente opcionales y un
   máximo de 10 hits. El modelo no puede seleccionar directorio de storage,

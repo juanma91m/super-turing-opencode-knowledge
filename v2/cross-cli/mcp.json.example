@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "engram": {
+      "type": "stdio",
+      "command": "/path/to/node",
+      "args": ["/path/to/knowledge/v2/cross-cli/reader.mjs", "engram", "/installation/home", "/path/to/opencode-stack", "/physical/workspace"]
+    },
+    "knowledge_corpus": {
+      "type": "stdio",
+      "command": "/path/to/node",
+      "args": ["/path/to/knowledge/v2/cross-cli/reader.mjs", "qdrant", "/installation/home", "/path/to/opencode-stack", "/physical/workspace"]
+    }
+  }
+}
