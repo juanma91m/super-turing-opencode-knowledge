@@ -4,27 +4,29 @@
 
 - Cada PC usa su propio `~/.engram/engram.db` como source of truth local.
 - Engram Cloud replica por proyecto; no está en el request path del MCP.
-- Servidor y cliente se conectan por HTTP(S), aunque estén en la misma PC.
+- Todo cliente con token requiere HTTPS verificado, incluso en la misma PC.
+  HTTP sólo entre proxy y backend dentro del despliegue privado.
 - Postgres es estado del servidor. Nunca montar `~/.engram` en Docker.
 - No usar NFS, Syncthing o Dropbox para compartir SQLite.
 - Qdrant no forma parte de esta fase.
 
 ## Servidor
 
-Ver [`server/README.md`](./server/README.md). El deployment usa un Compose con
+Ver [HTTPS y migración sobre copia](./server/HTTPS.md) antes de activar 3.7.2.
+El deployment usa un Compose con
 `engram-cloud` y `postgres` separados, sin publicar Postgres. `.env` contiene
 secretos y no se versiona.
 
 ## Configuración de cada cliente
 
 ```bash
-cp knowledge/knowledge-sync.conf.example ~/.config/opencode/knowledge-sync.conf
-chmod 600 ~/.config/opencode/knowledge-sync.conf
+umask 077
+cp -n knowledge/knowledge-sync.conf.example ~/.config/opencode/knowledge-sync.conf
 ```
 
 Configurar:
 
-- URL accesible del servidor;
+- URL HTTPS del servidor y confianza en la CA limitada al proceso de sync;
 - token de sync, nunca el token admin;
 - allowlist comma-separated de proyectos existentes;
 - timeout.
@@ -39,8 +41,9 @@ coincidir con la allowlist del servidor.
 Ejecutar proyecto por proyecto. Nunca usar `--all` ni scripts masivos:
 
 ```bash
-export ENGRAM_CLOUD_SERVER=http://127.0.0.1:18080
-export ENGRAM_CLOUD_TOKEN='<sync token>'
+export ENGRAM_CLOUD_SERVER=https://engram-cloud.example.internal:8443
+export SSL_CERT_FILE=/ruta/local/ca.crt
+# Inyectar sólo el token de sync por el mecanismo privado del cliente.
 
 engram cloud status
 engram cloud enroll super-turing-opencode-knowledge
@@ -48,10 +51,9 @@ engram cloud upgrade doctor --project super-turing-opencode-knowledge --json
 engram cloud upgrade repair --project super-turing-opencode-knowledge --dry-run
 ```
 
-`doctor` y `repair --dry-run` abren el SQLite existente en `mode=ro`: no ejecutan
-migraciones, startup repair, `ensureSyncState` ni checkpoints de upgrade. La
-salida JSON identifica metadata legacy por `seq` y `payload_sha256`, sin exponer
-el payload crudo.
+No trasladar garantías del parche histórico de diagnóstico al cliente 3.7.2.
+Investigar primero sobre una copia consistente. Un `400` por contenido
+comprimido en el servidor anterior no se arregla reparando SQLite.
 
 Backlog legacy de un proyecto unenrolled es informativo y no bloquea operaciones
 Cloud actuales. El proyecto seguirá apareciendo como no listo para bootstrap por
@@ -67,12 +69,16 @@ engram cloud upgrade repair --project super-turing-opencode-knowledge --apply
 engram cloud upgrade bootstrap --project super-turing-opencode-knowledge --resume
 ```
 
-Después:
+Después de la autorización del operador, probar **un solo proyecto** con
+una configuración privada separada (`0600`). Los wrappers sin `--config`
+operan sobre toda la lista configurada. Revisar las fases, no sólo el exit
+code del status: `/health` no comprueba autenticación ni replicación.
 
 ```bash
-~/.config/opencode/scripts/knowledge-push
-~/.config/opencode/scripts/knowledge-pull
-~/.config/opencode/scripts/knowledge-sync-status
+~/.config/opencode/scripts/knowledge-sync-status --config /ruta/al/piloto.conf
+# Sólo con autorización de pull y push:
+~/.config/opencode/scripts/knowledge-sync --config /ruta/al/piloto.conf
+~/.config/opencode/scripts/knowledge-sync-status --config /ruta/al/piloto.conf
 ```
 
 ## Semántica de los wrappers

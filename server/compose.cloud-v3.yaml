@@ -1,0 +1,15 @@
+# Separate opt-in: only use with a restored copy, not the legacy project/volume.
+name: opencode-knowledge-v3
+services:
+  engram-cloud:
+    ports: !reset []
+    build: !reset null
+    image: opencode-knowledge-engram:3.7.2-opencode.1
+    pull_policy: never
+    environment:
+      ENGRAM_NO_UPDATE_CHECK: "1"
+
+volumes:
+  engram-cloud-postgres:
+    external: true
+    name: ${ENGRAM_V3_VOLUME:?explicit volume for the restored copy required}

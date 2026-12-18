@@ -1,0 +1,8 @@
+# Context: empty private build directory with just the verified static candidate.
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+RUN adduser -D -u 10001 engram
+COPY --chmod=0555 engram /usr/local/bin/engram
+USER engram
+WORKDIR /home/engram
+ENTRYPOINT ["engram"]
+CMD ["cloud", "serve"]

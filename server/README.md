@@ -4,13 +4,17 @@ Deployment portable de la fase Engram. El cliente local no comparte archivos ni
 volúmenes con estos contenedores: Postgres pertenece al servidor y cada cliente
 conserva su propio `~/.engram/engram.db`.
 
-## Inicialización
+Para clientes 3.7.2 seguir **[HTTPS y migración sobre copia](HTTPS.md)**.
+Los comandos de este documento son del despliegue histórico: no usarlos para
+operar el proyecto v3 ni restaurar sobre su volumen.
+
+## Inicialización histórica
 
 ```bash
 ./server/init-env.sh \
   --projects super-turing-opencode-knowledge \
   --client-config "$HOME/.config/opencode/knowledge-sync.conf" \
-  --client-server http://127.0.0.1:18080
+  --client-server https://engram-cloud.example.internal:8443
 docker compose --env-file server/.env -f server/compose.yaml config --quiet
 docker compose --env-file server/.env -f server/compose.yaml up -d --build
 curl -fsS http://127.0.0.1:18080/health
@@ -21,9 +25,9 @@ versionado del addon. No usa `latest`. El GHCR `latest` auditado apuntaba a Engr
 1.20.0/revisión `ba9e46c`, anterior al cliente gestionado por este addon.
 El `.dockerignore` excluye secrets, backups, Git y tests del build context.
 
-Para clientes remotos, bindear al IP de Tailscale y usar ese URL en el cliente.
-No publicar Postgres ni exponer Engram directamente a Internet. TLS puede
-terminarse en un reverse proxy o en la capa de red privada.
+El `curl` sólo prueba la salud local, no la réplica. Una red privada no
+reemplaza HTTPS para clientes con token. No publicar Postgres ni exponer
+Engram directamente a Internet.
 
 ## Operación
 

@@ -1,0 +1,28 @@
+# Opt in together with compose.yaml. Never publish the HTTP backend in this mode.
+services:
+  engram-cloud:
+    ports: !reset []
+
+  engram-tls:
+    image: haproxy:3.2-alpine@sha256:80cc099046783f773f9aad9259b516651d9d5ff08c821fd4dfadc3151a2f1546
+    restart: unless-stopped
+    depends_on:
+      engram-cloud:
+        condition: service_healthy
+    user: "${ENGRAM_TLS_UID:?non-root uid required}:${ENGRAM_TLS_GID:?gid required}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "${ENGRAM_TLS_ADDRESS:?private IPv4 required}:8443:8443"
+    volumes:
+      - type: bind
+        source: ./haproxy.cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${ENGRAM_TLS_DIR:?private absolute path required}/proxy
+        target: /run/engram-tls
+        read_only: true
+        bind: {create_host_path: false}
